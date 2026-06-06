@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>robot_avatar_player_node</name>
+  <version>0.0.0</version>
+  <description>Avatar player node package</description>
+  <maintainer email="zy0049-lr@todo.todo">zy0049-lr</maintainer>
+  <license>MIT</license>
+
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>std_msgs</exec_depend>
+  <exec_depend>ament_index_python</exec_depend>
+  <exec_depend>robot_conversation_common</exec_depend>
+  <exec_depend>neck_interface</exec_depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>

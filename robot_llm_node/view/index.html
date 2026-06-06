@@ -1,0 +1,1479 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>记忆管理 | Memory Dashboard</title>
+<style>
+/* ==================== Reset & Variables ==================== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg-body: #f5f7fa;
+  --bg-card: #ffffff;
+  --bg-hover: #f0f2f5;
+  --border: #e5e7eb;
+  --border-light: #f0f0f0;
+  --text-primary: #1a1a2e;
+  --text-secondary: #6b7280;
+  --text-muted: #9ca3af;
+  --accent: #4f46e5;
+  --accent-hover: #4338ca;
+  --accent-light: #eef2ff;
+  --accent-bg: #e0e7ff;
+  --success: #10b981;
+  --success-light: #ecfdf5;
+  --warning: #f59e0b;
+  --warning-light: #fffbeb;
+  --danger: #ef4444;
+  --danger-light: #fef2f2;
+  --info: #3b82f6;
+  --info-light: #eff6ff;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.06);
+  --shadow: 0 4px 12px rgba(0,0,0,0.08);
+  --shadow-lg: 0 10px 40px rgba(0,0,0,0.12);
+  --transition: 0.2s ease;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  background: var(--bg-body);
+  color: var(--text-primary);
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+/* ==================== Layout ==================== */
+.container { max-width: 1280px; margin: 0 auto; padding: 24px 20px; }
+
+/* Header */
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+header h1 {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+header h1 .logo {
+  width: 36px; height: 36px;
+  background: linear-gradient(135deg, var(--accent), #7c3aed);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 18px;
+  font-weight: 700;
+}
+.header-actions { display: flex; gap: 10px; }
+
+/* ==================== Buttons ==================== */
+.btn {
+  padding: 8px 16px;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: var(--accent-hover); box-shadow: var(--shadow); }
+.btn-secondary { background: #fff; color: var(--text-primary); border: 1px solid var(--border); }
+.btn-secondary:hover { background: var(--bg-hover); }
+.btn-success { background: var(--success); color: #fff; }
+.btn-success:hover { background: #059669; }
+.btn-warning { background: var(--warning); color: #fff; }
+.btn-warning:hover { background: #d97706; }
+.btn-danger-outline { background: #fff; color: var(--danger); border: 1px solid #fecaca; }
+.btn-danger-outline:hover { background: var(--danger-light); }
+.btn-sm { padding: 5px 10px; font-size: 12px; }
+.btn-icon {
+  padding: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  border: none;
+  cursor: pointer;
+  border-radius: 6px;
+  font-size: 16px;
+  transition: all var(--transition);
+}
+.btn-icon:hover { background: var(--bg-hover); color: var(--text-primary); }
+.btn-icon.danger:hover { background: var(--danger-light); color: var(--danger); }
+
+/* ==================== Tabs ==================== */
+.tabs {
+  display: flex;
+  gap: 4px;
+  background: var(--bg-card);
+  border-radius: var(--radius);
+  padding: 4px;
+  margin-bottom: 24px;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border);
+}
+.tab-btn {
+  flex: 1;
+  padding: 10px 16px;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  transition: all var(--transition);
+}
+.tab-btn:hover { color: var(--text-primary); }
+.tab-btn.active {
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(79,70,229,0.3);
+}
+
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+/* ==================== Stats Cards ==================== */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.stat-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  transition: all var(--transition);
+}
+.stat-card:hover { box-shadow: var(--shadow); }
+.stat-card .label {
+  font-size: 12px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 8px;
+}
+.stat-card .value { font-size: 32px; font-weight: 700; color: var(--text-primary); }
+.stat-card .sub { font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
+.stat-card .icon-bg {
+  position: absolute;
+  right: 16px;
+  top: 16px;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+}
+.stat-card { position: relative; }
+.stat-icon-facts { background: var(--info-light); color: var(--info); }
+.stat-icon-prefs { background: var(--warning-light); color: var(--warning); }
+.stat-icon-total { background: var(--accent-light); color: var(--accent); }
+.stat-icon-sync { background: var(--success-light); color: var(--success); }
+
+/* ==================== Panel ==================== */
+.panel {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  margin-bottom: 24px;
+}
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border-light);
+}
+.panel-header h2 { font-size: 16px; font-weight: 600; }
+
+/* ==================== Toolbar ==================== */
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border-light);
+  flex-wrap: wrap;
+}
+.search-input {
+  flex: 1;
+  min-width: 200px;
+  padding: 9px 14px;
+  background: var(--bg-body);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-size: 13px;
+  outline: none;
+  transition: border-color var(--transition);
+}
+.search-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-light); }
+.filter-select {
+  padding: 9px 12px;
+  background: var(--bg-body);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-size: 13px;
+  outline: none;
+  cursor: pointer;
+}
+.filter-select:focus { border-color: var(--accent); }
+
+/* ==================== Memory List ==================== */
+.memory-list { max-height: 600px; overflow-y: auto; }
+
+.memory-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border-light);
+  transition: background var(--transition);
+}
+.memory-item:hover { background: var(--bg-hover); }
+.memory-item:last-child { border-bottom: none; }
+.memory-item.selected { background: var(--accent-light); }
+
+.memory-checkbox {
+  margin-top: 4px;
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+  accent-color: var(--accent);
+}
+
+.memory-type-badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 20px;
+  white-space: nowrap;
+  margin-top: 2px;
+}
+.badge-fact { background: var(--info-light); color: var(--info); }
+.badge-preference { background: var(--warning-light); color: var(--warning); }
+
+.memory-text {
+  flex: 1;
+  font-size: 14px;
+  line-height: 1.6;
+  word-break: break-word;
+  color: var(--text-primary);
+}
+.memory-text mark {
+  background: #fef08a;
+  color: inherit;
+  padding: 1px 2px;
+  border-radius: 2px;
+}
+
+.memory-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 6px;
+}
+.memory-meta .source-tag {
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 11px;
+}
+.source-extract { background: var(--success-light); color: var(--success); }
+.source-cloud { background: var(--accent-light); color: var(--accent); }
+
+.memory-actions {
+  display: flex;
+  gap: 4px;
+  opacity: 0;
+  transition: opacity var(--transition);
+}
+.memory-item:hover .memory-actions { opacity: 1; }
+
+/* ==================== Pagination ==================== */
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 20px;
+  border-top: 1px solid var(--border-light);
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.pagination-buttons { display: flex; gap: 6px; }
+
+/* ==================== Timeline View ==================== */
+.timeline-date {
+  padding: 12px 20px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: var(--bg-body);
+  border-bottom: 1px solid var(--border-light);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.timeline-date .count-badge {
+  background: var(--accent-light);
+  color: var(--accent);
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 11px;
+}
+
+/* ==================== Request Log ==================== */
+.request-item {
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border-light);
+  transition: background var(--transition);
+}
+.request-item:hover { background: var(--bg-hover); }
+.request-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+.request-status {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+.status-success { background: var(--success-light); color: var(--success); }
+.status-error { background: var(--danger-light); color: var(--danger); }
+.status-skipped { background: var(--warning-light); color: var(--warning); }
+.request-time { font-size: 12px; color: var(--text-muted); }
+.request-elapsed {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent);
+  margin-left: auto;
+}
+.request-texts { display: flex; gap: 16px; }
+.request-user, .reply-text {
+  flex: 1;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.request-user { color: var(--text-secondary); }
+.reply-text { color: var(--text-primary); }
+.request-user::before { content: "用户: "; font-weight: 600; color: var(--text-muted); font-size: 11px; }
+.reply-text::before { content: "回复: "; font-weight: 600; color: var(--text-muted); font-size: 11px; }
+.request-tags { display: flex; gap: 6px; margin-top: 8px; }
+.tag {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--bg-body);
+  color: var(--text-secondary);
+}
+
+/* ==================== Charts ==================== */
+.chart-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+@media (max-width: 768px) { .chart-grid { grid-template-columns: 1fr; } }
+
+.chart-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+}
+.chart-card h3 { font-size: 15px; font-weight: 600; margin-bottom: 16px; }
+
+/* Simple bar chart */
+.bar-chart { display: flex; align-items: flex-end; gap: 4px; height: 120px; }
+.bar {
+  flex: 1;
+  background: linear-gradient(to top, var(--accent), #818cf8);
+  border-radius: 3px 3px 0 0;
+  min-height: 2px;
+  transition: all var(--transition);
+  cursor: pointer;
+  position: relative;
+}
+.bar:hover { opacity: 0.8; }
+.bar .bar-tooltip {
+  display: none;
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--text-primary);
+  color: #fff;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  white-space: nowrap;
+  z-index: 10;
+  margin-bottom: 4px;
+}
+.bar:hover .bar-tooltip { display: block; }
+
+/* Donut chart (CSS only) */
+.donut-container { display: flex; align-items: center; gap: 20px; }
+.donut {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  position: relative;
+}
+.donut-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 60px;
+  height: 60px;
+  background: var(--bg-card);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  font-weight: 700;
+}
+.donut-legend { display: flex; flex-direction: column; gap: 8px; }
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+.legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+/* Focus areas */
+.focus-list { display: flex; flex-direction: column; gap: 10px; }
+.focus-item { display: flex; align-items: center; gap: 10px; }
+.focus-keyword { font-size: 13px; font-weight: 600; min-width: 50px; }
+.focus-bar-bg {
+  flex: 1;
+  height: 8px;
+  background: var(--bg-body);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.focus-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), #818cf8);
+  border-radius: 4px;
+  transition: width 0.5s ease;
+}
+.focus-count { font-size: 12px; color: var(--text-muted); min-width: 24px; text-align: right; }
+
+/* Keyword cloud */
+.keyword-cloud { display: flex; flex-wrap: wrap; gap: 8px; }
+.keyword-tag {
+  padding: 4px 12px;
+  background: var(--bg-body);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all var(--transition);
+}
+.keyword-tag:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
+
+/* ==================== Modal ==================== */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.4);
+  z-index: 1000;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(4px);
+  padding: 20px;
+}
+.modal-overlay.active { display: flex; }
+.modal {
+  background: var(--bg-card);
+  border-radius: var(--radius);
+  width: 100%;
+  max-width: 520px;
+  box-shadow: var(--shadow-lg);
+  animation: modalIn 0.25s ease;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+@keyframes modalIn {
+  from { transform: scale(0.95) translateY(10px); opacity: 0; }
+  to { transform: scale(1) translateY(0); opacity: 1; }
+}
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 24px;
+  border-bottom: 1px solid var(--border-light);
+}
+.modal-header h3 { font-size: 17px; font-weight: 600; }
+.modal-body { padding: 24px; }
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 16px 24px;
+  border-top: 1px solid var(--border-light);
+}
+.form-group { margin-bottom: 18px; }
+.form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--text-secondary); }
+.form-control {
+  width: 100%;
+  padding: 10px 14px;
+  background: var(--bg-body);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-size: 14px;
+  outline: none;
+  transition: border-color var(--transition);
+}
+.form-control:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-light); }
+textarea.form-control { min-height: 120px; resize: vertical; font-family: inherit; }
+
+/* ==================== Toast ==================== */
+.toast-container { position: fixed; top: 20px; right: 20px; z-index: 2000; display: flex; flex-direction: column; gap: 10px; }
+.toast {
+  padding: 12px 20px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 500;
+  animation: toastIn 0.3s ease, toastOut 0.3s ease 2.7s forwards;
+  box-shadow: var(--shadow);
+  color: #fff;
+}
+.toast-success { background: var(--success); }
+.toast-error { background: var(--danger); }
+.toast-info { background: var(--info); }
+@keyframes toastIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+@keyframes toastOut { from { opacity: 1; } to { opacity: 0; transform: translateY(-10px); } }
+
+/* ==================== Loading & Empty ==================== */
+.loading { display: flex; align-items: center; justify-content: center; padding: 40px; color: var(--text-muted); font-size: 13px; }
+.spinner {
+  width: 20px; height: 20px;
+  border: 2px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin-right: 10px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.empty-state { text-align: center; padding: 60px 20px; color: var(--text-muted); }
+.empty-state .icon { font-size: 48px; margin-bottom: 16px; }
+.empty-state p { font-size: 14px; }
+
+/* ==================== Scrollbar ==================== */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+/* ==================== Batch bar ==================== */
+.batch-bar {
+  display: none;
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--text-primary);
+  color: #fff;
+  padding: 10px 20px;
+  border-radius: 12px;
+  box-shadow: var(--shadow-lg);
+  z-index: 100;
+  align-items: center;
+  gap: 16px;
+  font-size: 14px;
+}
+.batch-bar.active { display: flex; }
+.batch-bar .btn { background: #fff; color: var(--text-primary); }
+.batch-bar .btn.danger { background: var(--danger); color: #fff; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Header -->
+  <header>
+    <h1>
+      <span class="logo">M</span>
+      记忆管理面板
+    </h1>
+    <div class="header-actions">
+      <button class="btn btn-secondary" onclick="syncMemories()">&#x21bb; 同步</button>
+      <button class="btn btn-secondary" onclick="dedupMemories()">&#x2702; 去重</button>
+      <button class="btn btn-primary" onclick="showAddModal()">+ 添加记忆</button>
+    </div>
+  </header>
+
+  <!-- Stats -->
+  <div class="stats-grid" id="statsGrid">
+    <div class="stat-card">
+      <div class="label">记忆总数</div>
+      <div class="value" id="statTotal">-</div>
+      <div class="sub" id="statSub">加载中...</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">事实记忆</div>
+      <div class="value" id="statFacts">-</div>
+      <div class="sub">用户事实信息</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">偏好记忆</div>
+      <div class="value" id="statPrefs">-</div>
+      <div class="sub">用户偏好设置</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">总访问量</div>
+      <div class="value" id="statVisits">-</div>
+      <div class="sub" id="statAvgVisits">-</div>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="memories">&#x1F4C4; 记忆列表</button>
+    <button class="tab-btn" data-tab="timeline">&#x1F4C5; 时间线</button>
+    <button class="tab-btn" data-tab="requests">&#x1F4DC; 请求记录</button>
+    <button class="tab-btn" data-tab="stats">&#x1F4CA; 统计分析</button>
+  </div>
+
+  <!-- ==================== Tab: Memories ==================== -->
+  <div class="tab-content active" id="tab-memories">
+    <div class="panel">
+      <div class="toolbar">
+        <input type="text" class="search-input" id="searchInput" placeholder="搜索记忆关键词..." onkeyup="handleSearch(event)">
+        <select class="filter-select" id="filterType" onchange="loadMemories()">
+          <option value="">全部类型</option>
+          <option value="fact">事实记忆</option>
+          <option value="preference">偏好记忆</option>
+        </select>
+        <select class="filter-select" id="filterSource" onchange="loadMemories()">
+          <option value="">全部来源</option>
+          <option value="extract">自动提取</option>
+          <option value="cloud_sync">云端同步</option>
+        </select>
+      </div>
+      <div style="padding: 8px 20px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--border-light);">
+        <input type="checkbox" class="memory-checkbox" id="selectAll" onchange="toggleSelectAll()">
+        <label for="selectAll" style="font-size: 12px; color: var(--text-muted); cursor: pointer;">全选</label>
+        <span style="font-size: 12px; color: var(--text-muted);" id="memoryCount"></span>
+      </div>
+      <div class="memory-list" id="memoryList">
+        <div class="loading"><div class="spinner"></div> 加载记忆中...</div>
+      </div>
+      <div class="pagination" id="pagination"></div>
+    </div>
+  </div>
+
+  <!-- ==================== Tab: Timeline ==================== -->
+  <div class="tab-content" id="tab-timeline">
+    <div class="panel">
+      <div class="panel-header">
+        <h2>&#x1F4C5; 记忆时间线 (30天)</h2>
+        <span style="font-size: 12px; color: var(--text-muted);" id="timelineCount"></span>
+      </div>
+      <div class="memory-list" id="timelineList">
+        <div class="loading"><div class="spinner"></div> 加载时间线...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== Tab: Requests ==================== -->
+  <div class="tab-content" id="tab-requests">
+    <div class="panel">
+      <div class="toolbar">
+        <input type="text" class="search-input" id="requestSearch" placeholder="搜索请求内容..." onkeyup="handleRequestSearch(event)">
+        <select class="filter-select" id="requestStatus" onchange="loadRequests()">
+          <option value="">全部状态</option>
+          <option value="success">成功</option>
+          <option value="error">失败</option>
+          <option value="skipped">跳过</option>
+        </select>
+      </div>
+      <div class="memory-list" id="requestList">
+        <div class="loading"><div class="spinner"></div> 加载请求记录...</div>
+      </div>
+      <div class="pagination" id="requestPagination"></div>
+    </div>
+  </div>
+
+  <!-- ==================== Tab: Stats ==================== -->
+  <div class="tab-content" id="tab-stats">
+    <div class="chart-grid">
+      <div class="chart-card">
+        <h3>&#x1F4C8; 月度记忆增长</h3>
+        <div class="bar-chart" id="monthChart"></div>
+        <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--text-muted); margin-top:6px;">
+          <span id="monthStart">-</span><span id="monthEnd">-</span>
+        </div>
+      </div>
+      <div class="chart-card">
+        <h3>&#x1F50D; 记忆来源分布</h3>
+        <div id="sourceChart"></div>
+      </div>
+      <div class="chart-card">
+        <h3>&#x1F3AF; 关注领域 TOP 10</h3>
+        <div class="focus-list" id="focusAreas"></div>
+      </div>
+      <div class="chart-card">
+        <h3>&#x1F511; 高频关键词</h3>
+        <div class="keyword-cloud" id="keywordCloud"></div>
+      </div>
+    </div>
+
+    <!-- Visit trend -->
+    <div class="chart-card" style="margin-top: 20px;">
+      <h3>&#x1F4CA; 访问量趋势 (30天)</h3>
+      <div class="bar-chart" id="visitChart" style="height: 100px;"></div>
+      <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--text-muted); margin-top:6px;">
+        <span id="chartStart">-</span><span id="chartEnd">-</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== Add/Edit Modal ==================== -->
+<div class="modal-overlay" id="addModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modalTitle">添加新记忆</h3>
+      <button class="btn-icon" onclick="closeModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>记忆类型</label>
+        <select class="form-control" id="modalType">
+          <option value="fact">事实记忆</option>
+          <option value="preference">偏好记忆</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>记忆内容</label>
+        <textarea class="form-control" id="modalText" placeholder="输入记忆内容..."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal()">取消</button>
+      <button class="btn btn-primary" id="modalSubmit" onclick="submitMemory()">添加</button>
+    </div>
+  </div>
+</div>
+
+<!-- Batch Action Bar -->
+<div class="batch-bar" id="batchBar">
+  <span id="selectedCount">已选 0 项</span>
+  <button class="btn danger" onclick="batchDelete()">&#x1F5D1; 批量删除</button>
+  <button class="btn" onclick="clearSelection()">取消选择</button>
+</div>
+
+<!-- Toast -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+// ==================== State ====================
+let currentPage = 1;
+let currentSearch = '';
+let currentSource = '';
+let editingId = null;
+let selectedIds = new Set();
+let requestPage = 1;
+
+// ==================== Init ====================
+document.addEventListener('DOMContentLoaded', () => {
+  loadAll();
+  initTabs();
+});
+
+// ==================== Tabs ====================
+function initTabs() {
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+      const tab = btn.dataset.tab;
+      document.getElementById('tab-' + tab).classList.add('active');
+      if (tab === 'timeline') loadTimeline();
+      if (tab === 'requests') loadRequests();
+      if (tab === 'stats') loadStatsTab();
+    });
+  });
+}
+
+async function loadAll() {
+  await Promise.all([loadStats(), loadMemories()]);
+}
+
+// ==================== Stats ====================
+async function loadStats() {
+  try {
+    const res = await fetch('/api/stats');
+    const data = await res.json();
+    document.getElementById('statTotal').textContent = data.total || 0;
+    document.getElementById('statFacts').textContent = data.fact_count || 0;
+    document.getElementById('statPrefs').textContent = data.preference_count || 0;
+    document.getElementById('statSub').textContent =
+      `本地 SQLite 存储`;
+
+    const visitRes = await fetch('/api/visits');
+    const visitData = await visitRes.json();
+    document.getElementById('statVisits').textContent = visitData.total_visits || 0;
+    document.getElementById('statAvgVisits').textContent =
+      `日均 ${visitData.avg_daily_visits || 0} 次访问`;
+  } catch (e) {
+    console.error('Failed to load stats:', e);
+  }
+}
+
+// ==================== Memories ====================
+async function loadMemories() {
+  const type = document.getElementById('filterType').value;
+  currentSource = document.getElementById('filterSource').value;
+  const q = currentSearch;
+  let url = `/api/memories?page=${currentPage}&page_size=50`;
+  if (type) url += `&type=${type}`;
+  if (q) url += `&q=${encodeURIComponent(q)}`;
+
+  document.getElementById('memoryList').innerHTML =
+    '<div class="loading"><div class="spinner"></div> 加载记忆中...</div>';
+
+  try {
+    const res = await fetch(url);
+    const data = await res.json();
+    renderMemories(data);
+  } catch (e) {
+    document.getElementById('memoryList').innerHTML =
+      '<div class="empty-state"><p>加载失败，请重试</p></div>';
+  }
+}
+
+function renderMemories(data) {
+  const list = document.getElementById('memoryList');
+  document.getElementById('memoryCount').textContent = `共 ${data.total} 条`;
+
+  if (data.total === 0) {
+    list.innerHTML = '<div class="empty-state"><div class="icon">&#x1F4C4;</div><p>暂无记忆数据</p></div>';
+    document.getElementById('pagination').innerHTML = '';
+    return;
+  }
+
+  let html = '';
+  for (const mem of data.data) {
+    const isSelected = selectedIds.has(mem.id);
+    const isEditing = editingId === mem.id;
+    const timeStr = formatTime(mem.timestamp);
+    const badgeClass = mem.type === 'fact' ? 'badge-fact' : 'badge-preference';
+    const badgeText = mem.type === 'fact' ? '事实' : '偏好';
+    const sourceClass = mem.source === 'cloud_sync' ? 'source-cloud' : 'source-extract';
+    const sourceText = mem.source === 'cloud_sync' ? '云端同步' : '自动提取';
+
+    let displayText = escapeHtml(mem.text);
+    if (currentSearch) {
+      displayText = highlightKeyword(displayText, currentSearch);
+    }
+
+    if (isEditing) {
+      html += `
+        <div class="memory-item ${isSelected ? 'selected' : ''}" data-id="${mem.id}">
+          <input type="checkbox" class="memory-checkbox" ${isSelected ? 'checked' : ''} onchange="toggleSelect('${mem.id}')">
+          <span class="memory-type-badge ${badgeClass}">${badgeText}</span>
+          <div style="flex:1;">
+            <textarea class="form-control" id="editText_${mem.id}" style="min-height:60px;">${escapeHtml(mem.text)}</textarea>
+            <div style="margin-top:8px; display:flex; gap:6px;">
+              <button class="btn btn-sm btn-primary" onclick="saveEdit('${mem.id}')">保存</button>
+              <button class="btn btn-sm btn-secondary" onclick="cancelEdit()">取消</button>
+            </div>
+          </div>
+        </div>`;
+    } else {
+      html += `
+        <div class="memory-item ${isSelected ? 'selected' : ''}" data-id="${mem.id}">
+          <input type="checkbox" class="memory-checkbox" ${isSelected ? 'checked' : ''} onchange="toggleSelect('${mem.id}')">
+          <span class="memory-type-badge ${badgeClass}">${badgeText}</span>
+          <div style="flex:1;">
+            <div class="memory-text">${displayText}</div>
+            <div class="memory-meta">
+              <span>${timeStr}</span>
+              <span class="source-tag ${sourceClass}">${sourceText}</span>
+            </div>
+          </div>
+          <div class="memory-actions">
+            <button class="btn-icon" onclick="startEdit('${mem.id}')" title="编辑">&#x270E;</button>
+            <button class="btn-icon danger" onclick="deleteMemory('${mem.id}')" title="删除">&#x1F5D1;</button>
+          </div>
+        </div>`;
+    }
+  }
+  list.innerHTML = html;
+
+  // Pagination
+  const totalPages = data.total_pages || 1;
+  let pagHtml = `<span>第 ${data.page} / ${totalPages} 页</span><div class="pagination-buttons">`;
+  if (data.page > 1) pagHtml += `<button class="btn btn-sm btn-secondary" onclick="goPage(${data.page - 1})">上一页</button>`;
+  if (data.page < totalPages) pagHtml += `<button class="btn btn-sm btn-secondary" onclick="goPage(${data.page + 1})">下一页</button>`;
+  pagHtml += '</div>';
+  document.getElementById('pagination').innerHTML = pagHtml;
+}
+
+function goPage(page) {
+  currentPage = page;
+  loadMemories();
+}
+
+function handleSearch(e) {
+  if (e.key === 'Enter') {
+    currentSearch = e.target.value.trim();
+    currentPage = 1;
+    loadMemories();
+  }
+}
+
+// ==================== Selection ====================
+function toggleSelect(id) {
+  if (selectedIds.has(id)) selectedIds.delete(id);
+  else selectedIds.add(id);
+  updateBatchBar();
+}
+
+function toggleSelectAll() {
+  const all = document.querySelectorAll('.memory-item');
+  const selectAll = document.getElementById('selectAll').checked;
+  all.forEach(item => {
+    const id = item.dataset.id;
+    const cb = item.querySelector('.memory-checkbox');
+    if (selectAll) {
+      selectedIds.add(id);
+      item.classList.add('selected');
+    } else {
+      selectedIds.delete(id);
+      item.classList.remove('selected');
+    }
+    if (cb) cb.checked = selectAll;
+  });
+  updateBatchBar();
+}
+
+function updateBatchBar() {
+  const bar = document.getElementById('batchBar');
+  const count = selectedIds.size;
+  document.getElementById('selectedCount').textContent = `已选 ${count} 项`;
+  bar.classList.toggle('active', count > 0);
+}
+
+function clearSelection() {
+  selectedIds.clear();
+  document.getElementById('selectAll').checked = false;
+  document.querySelectorAll('.memory-item').forEach(item => {
+    item.classList.remove('selected');
+    const cb = item.querySelector('.memory-checkbox');
+    if (cb) cb.checked = false;
+  });
+  updateBatchBar();
+}
+
+async function batchDelete() {
+  if (!confirm(`确定要删除选中的 ${selectedIds.size} 条记忆吗？`)) return;
+  try {
+    const res = await fetch('/api/memories/batch-delete', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ids: [...selectedIds] }),
+    });
+    const data = await res.json();
+    if (data.success) {
+      showToast(`已删除 ${data.deleted} 条记忆`, 'success');
+      selectedIds.clear();
+      updateBatchBar();
+      loadAll();
+    } else {
+      showToast(data.error || '删除失败', 'error');
+    }
+  } catch (e) {
+    showToast('删除失败: ' + e.message, 'error');
+  }
+}
+
+// ==================== Add Memory ====================
+function showAddModal() {
+  document.getElementById('modalTitle').textContent = '添加新记忆';
+  document.getElementById('modalSubmit').textContent = '添加';
+  document.getElementById('modalType').value = 'fact';
+  document.getElementById('modalText').value = '';
+  editingId = null;
+  document.getElementById('addModal').classList.add('active');
+  document.getElementById('modalText').focus();
+}
+
+function closeModal() {
+  document.getElementById('addModal').classList.remove('active');
+  editingId = null;
+}
+
+async function submitMemory() {
+  const type = document.getElementById('modalType').value;
+  const text = document.getElementById('modalText').value.trim();
+  if (!text) { showToast('请输入记忆内容', 'error'); return; }
+
+  try {
+    const res = await fetch('/api/memories', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ type, text }),
+    });
+    const data = await res.json();
+    if (data.success) {
+      showToast('添加成功', 'success');
+      closeModal();
+      loadAll();
+    } else {
+      showToast(data.reason || '添加失败', 'error');
+    }
+  } catch (e) {
+    showToast('添加失败: ' + e.message, 'error');
+  }
+}
+
+// ==================== Edit Memory ====================
+function startEdit(id) {
+  editingId = id;
+  loadMemories();
+}
+
+function cancelEdit() {
+  editingId = null;
+  loadMemories();
+}
+
+async function saveEdit(id) {
+  const newText = document.getElementById('editText_' + id).value.trim();
+  if (!newText) { showToast('记忆内容不能为空', 'error'); return; }
+
+  try {
+    const res = await fetch(`/api/memories/${id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: newText }),
+    });
+    const data = await res.json();
+    if (data.success) {
+      showToast('更新成功', 'success');
+      editingId = null;
+      loadAll();
+    } else {
+      showToast(data.error || '更新失败', 'error');
+    }
+  } catch (e) {
+    showToast('更新失败: ' + e.message, 'error');
+  }
+}
+
+// ==================== Delete Memory ====================
+async function deleteMemory(id) {
+  if (!confirm('确定要删除这条记忆吗？')) return;
+  try {
+    const res = await fetch(`/api/memories/${id}`, { method: 'DELETE' });
+    const data = await res.json();
+    if (data.success) {
+      showToast('已删除', 'success');
+      selectedIds.delete(id);
+      updateBatchBar();
+      loadAll();
+    } else {
+      showToast(data.error || '删除失败', 'error');
+    }
+  } catch (e) {
+    showToast('删除失败: ' + e.message, 'error');
+  }
+}
+
+// ==================== Sync & Dedup ====================
+async function syncMemories() {
+  showToast('正在同步云端记忆...', 'info');
+  try {
+    const res = await fetch('/api/sync', { method: 'POST' });
+    const data = await res.json();
+    if (data.status === 'ok') {
+      showToast(`同步完成: +${data.facts_added || 0}事实 +${data.prefs_added || 0}偏好`, 'success');
+    } else {
+      showToast(data.reason || data.error || '同步失败', 'error');
+    }
+  } catch (e) {
+    showToast('同步失败: ' + e.message, 'error');
+  }
+  loadAll();
+}
+
+async function dedupMemories() {
+  showToast('正在去重...', 'info');
+  try {
+    const res = await fetch('/api/dedup', { method: 'POST' });
+    const data = await res.json();
+    if (data.success) {
+      showToast(`去重完成: 移除 ${data.removed} 条重复`, 'success');
+    } else {
+      showToast('去重失败', 'error');
+    }
+  } catch (e) {
+    showToast('去重失败: ' + e.message, 'error');
+  }
+  loadAll();
+}
+
+// ==================== Timeline ====================
+async function loadTimeline() {
+  document.getElementById('timelineList').innerHTML =
+    '<div class="loading"><div class="spinner"></div> 加载时间线...</div>';
+  try {
+    const res = await fetch('/api/memories/timeline');
+    const data = await res.json();
+    renderTimeline(data);
+  } catch (e) {
+    document.getElementById('timelineList').innerHTML =
+      '<div class="empty-state"><p>加载失败</p></div>';
+  }
+}
+
+function renderTimeline(data) {
+  const list = document.getElementById('timelineList');
+  const tl = data.timeline || [];
+  document.getElementById('timelineCount').textContent = `共 ${data.total_days || 0} 天`;
+
+  if (tl.length === 0) {
+    list.innerHTML = '<div class="empty-state"><div class="icon">&#x1F4C5;</div><p>暂无时间线数据</p></div>';
+    return;
+  }
+
+  let html = '';
+  for (const day of tl) {
+    const dateObj = new Date(day.date + 'T00:00:00');
+    const dateStr = dateObj.toLocaleDateString('zh-CN', { month: 'long', day: 'numeric', weekday: 'short' });
+    html += `<div class="timeline-date">${dateStr} <span class="count-badge">${day.count} 条</span></div>`;
+    for (const item of day.items) {
+      const badgeClass = item.type === 'fact' ? 'badge-fact' : 'badge-preference';
+      const badgeText = item.type === 'fact' ? '事实' : '偏好';
+      const timeStr = formatTime(item.timestamp);
+      html += `
+        <div class="memory-item">
+          <span class="memory-type-badge ${badgeClass}">${badgeText}</span>
+          <div style="flex:1;">
+            <div class="memory-text">${escapeHtml(item.text)}</div>
+            <div class="memory-meta"><span>${timeStr}</span></div>
+          </div>
+        </div>`;
+    }
+  }
+  list.innerHTML = html;
+}
+
+// ==================== Requests ====================
+async function loadRequests() {
+  const status = document.getElementById('requestStatus').value;
+  let url = `/api/requests?page=${requestPage}&page_size=50`;
+  if (status) url += `&status=${status}`;
+
+  document.getElementById('requestList').innerHTML =
+    '<div class="loading"><div class="spinner"></div> 加载请求记录...</div>';
+
+  try {
+    const res = await fetch(url);
+    const data = await res.json();
+    renderRequests(data);
+  } catch (e) {
+    document.getElementById('requestList').innerHTML =
+      '<div class="empty-state"><p>加载失败</p></div>';
+  }
+}
+
+function renderRequests(data) {
+  const list = document.getElementById('requestList');
+  if (data.total === 0) {
+    list.innerHTML = '<div class="empty-state"><div class="icon">&#x1F4DC;</div><p>暂无请求记录</p></div>';
+    document.getElementById('requestPagination').innerHTML = '';
+    return;
+  }
+
+  let html = '';
+  for (const req of data.data) {
+    const statusClass = req.status === 'success' ? 'status-success' :
+                        req.status === 'error' ? 'status-error' : 'status-skipped';
+    const statusText = req.status === 'success' ? '成功' :
+                       req.status === 'error' ? '失败' : '跳过';
+
+    html += `
+      <div class="request-item">
+        <div class="request-header">
+          <span class="request-status ${statusClass}">${statusText}</span>
+          <span class="request-time">${formatTime(req.timestamp)}</span>
+          <span class="request-elapsed">${req.elapsed_ms ? req.elapsed_ms.toFixed(0) + 'ms' : ''}</span>
+        </div>
+        <div class="request-texts">
+          <div class="request-user">${escapeHtml(req.user_text || '').substring(0, 100)}</div>
+          <div class="reply-text">${escapeHtml(req.reply_text || '').substring(0, 100)}</div>
+        </div>
+        <div class="request-tags">
+          ${req.memory_type ? `<span class="tag">${req.memory_type}</span>` : ''}
+          ${req.emotion ? `<span class="tag">${req.emotion}</span>` : ''}
+        </div>
+      </div>`;
+  }
+  list.innerHTML = html;
+
+  // Pagination
+  const totalPages = data.total_pages || 1;
+  let pagHtml = `<span>第 ${data.page} / ${totalPages} 页 (共 ${data.total} 条)</span>`;
+  if (totalPages > 1) {
+    pagHtml += '<div class="pagination-buttons">';
+    if (data.page > 1) pagHtml += `<button class="btn btn-sm btn-secondary" onclick="goRequestPage(${data.page - 1})">上一页</button>`;
+    if (data.page < totalPages) pagHtml += `<button class="btn btn-sm btn-secondary" onclick="goRequestPage(${data.page + 1})">下一页</button>`;
+    pagHtml += '</div>';
+  }
+  document.getElementById('requestPagination').innerHTML = pagHtml;
+}
+
+function goRequestPage(page) {
+  requestPage = page;
+  loadRequests();
+}
+
+function handleRequestSearch(e) {
+  if (e.key === 'Enter') {
+    requestPage = 1;
+    loadRequests();
+  }
+}
+
+// ==================== Stats Tab ====================
+async function loadStatsTab() {
+  await Promise.all([loadVisitChart(), loadFocus(), loadMemoryStats()]);
+}
+
+async function loadMemoryStats() {
+  try {
+    // Month chart
+    const res = await fetch('/api/memories/stats');
+    const data = await res.json();
+    renderMonthChart(data.by_month || {});
+    renderSourceChart(data.by_source || {}, data.fact_count, data.preference_count);
+  } catch (e) { console.error(e); }
+}
+
+async function loadVisitChart() {
+  try {
+    const res = await fetch('/api/visits');
+    const data = await res.json();
+    renderVisitChart(data.daily_visits || {});
+  } catch (e) { console.error(e); }
+}
+
+function renderMonthChart(byMonth) {
+  const chart = document.getElementById('monthChart');
+  const entries = Object.entries(byMonth).sort((a, b) => a[0].localeCompare(b[0]));
+  if (entries.length === 0) {
+    chart.innerHTML = '<div style="color:var(--text-muted); font-size:12px; text-align:center; width:100%;">暂无数据</div>';
+    return;
+  }
+  const maxVal = Math.max(...entries.map(e => e[1]), 1);
+  let html = '';
+  for (const [month, count] of entries) {
+    const height = Math.max(4, (count / maxVal) * 100);
+    html += `<div class="bar" style="height:${height}%;"><div class="bar-tooltip">${month}: ${count} 条</div></div>`;
+  }
+  chart.innerHTML = html;
+  document.getElementById('monthStart').textContent = entries[0][0];
+  document.getElementById('monthEnd').textContent = entries[entries.length - 1][0];
+}
+
+function renderSourceChart(bySource, factCount, prefCount) {
+  const container = document.getElementById('sourceChart');
+  const total = (factCount || 0) + (prefCount || 0);
+  if (total === 0) {
+    container.innerHTML = '<div style="color:var(--text-muted); font-size:12px; text-align:center;">暂无数据</div>';
+    return;
+  }
+
+  // Donut using conic-gradient
+  const extractCount = bySource['extract'] || 0;
+  const cloudCount = bySource['cloud_sync'] || 0;
+  const extractPct = total > 0 ? (extractCount / total * 100) : 50;
+
+  let html = `
+    <div style="display:flex; align-items:center; gap:24px;">
+      <div style="position:relative; width:100px; height:100px; border-radius:50%; background: conic-gradient(var(--success) 0% ${extractPct}%, var(--accent) ${extractPct}% 100%);">
+        <div style="position:absolute; top:20px; left:20px; width:60px; height:60px; background:var(--bg-card); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:16px; font-weight:700;">${total}</div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <div class="legend-item"><span class="legend-dot" style="background:var(--success);"></span> 自动提取: ${extractCount} (${(extractCount/total*100).toFixed(0)}%)</div>
+        <div class="legend-item"><span class="legend-dot" style="background:var(--accent);"></span> 云端同步: ${cloudCount} (${(cloudCount/total*100).toFixed(0)}%)</div>
+        <div class="legend-item"><span class="legend-dot" style="background:var(--info);"></span> 事实记忆: ${factCount}</div>
+        <div class="legend-item"><span class="legend-dot" style="background:var(--warning);"></span> 偏好记忆: ${prefCount}</div>
+      </div>
+    </div>`;
+  container.innerHTML = html;
+}
+
+function renderVisitChart(dailyVisits) {
+  const chart = document.getElementById('visitChart');
+  const entries = Object.entries(dailyVisits).sort((a, b) => a[0].localeCompare(b[0]));
+  if (entries.length === 0) {
+    chart.innerHTML = '<div style="color:var(--text-muted); font-size:12px; text-align:center; width:100%;">暂无访问数据</div>';
+    return;
+  }
+  const maxVisits = Math.max(...entries.map(e => e[1].visits), 1);
+  let html = '';
+  for (const [date, info] of entries) {
+    const height = Math.max(2, (info.visits / maxVisits) * 100);
+    html += `<div class="bar" style="height:${height}%;"><div class="bar-tooltip">${date}: ${info.visits}次</div></div>`;
+  }
+  chart.innerHTML = html;
+  document.getElementById('chartStart').textContent = entries[0][0];
+  document.getElementById('chartEnd').textContent = entries[entries.length - 1][0];
+}
+
+// ==================== Focus ====================
+async function loadFocus() {
+  try {
+    const res = await fetch('/api/focus');
+    const data = await res.json();
+    renderFocusAreas(data);
+    renderKeywords(data.top_keywords || []);
+  } catch (e) { console.error(e); }
+}
+
+function renderFocusAreas(data) {
+  const container = document.getElementById('focusAreas');
+  const areas = data.focus_areas || {};
+  const entries = Object.entries(areas).sort((a, b) => (b[1].frequency || 0) - (a[1].frequency || 0)).slice(0, 10);
+  if (entries.length === 0) {
+    container.innerHTML = '<div style="color:var(--text-muted); font-size:12px; text-align:center;">暂无分析数据</div>';
+    return;
+  }
+  const maxFreq = entries[0][1].frequency || 1;
+  let html = '';
+  for (const [keyword, info] of entries) {
+    const width = (info.frequency / maxFreq) * 100;
+    html += `<div class="focus-item">
+      <span class="focus-keyword">${escapeHtml(keyword)}</span>
+      <div class="focus-bar-bg"><div class="focus-bar-fill" style="width:${width}%"></div></div>
+      <span class="focus-count">${info.frequency}</span>
+    </div>`;
+  }
+  container.innerHTML = html;
+}
+
+function renderKeywords(keywords) {
+  const container = document.getElementById('keywordCloud');
+  if (!keywords.length) {
+    container.innerHTML = '<div style="color:var(--text-muted); font-size:12px;">暂无数据</div>';
+    return;
+  }
+  let html = '';
+  for (const kw of keywords.slice(0, 30)) {
+    const size = Math.max(12, Math.min(18, 12 + kw.count * 1.5));
+    html += `<span class="keyword-tag" style="font-size:${size}px;" onclick="searchKeyword('${escapeForAttr(kw.keyword)}')">${escapeHtml(kw.keyword)}</span>`;
+  }
+  container.innerHTML = html;
+}
+
+function searchKeyword(keyword) {
+  document.getElementById('searchInput').value = keyword;
+  currentSearch = keyword;
+  currentPage = 1;
+  // Switch to memories tab
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  document.querySelector('[data-tab="memories"]').classList.add('active');
+  document.getElementById('tab-memories').classList.add('active');
+  loadMemories();
+}
+
+// ==================== Helpers ====================
+function escapeHtml(str) {
+  if (!str) return '';
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+function escapeForAttr(str) {
+  return str.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '\\"');
+}
+
+function formatTime(ts) {
+  if (!ts) return '';
+  const d = new Date(ts * 1000);
+  const now = new Date();
+  const diff = (now - d) / 1000;
+  if (diff < 60) return '刚刚';
+  if (diff < 3600) return `${Math.floor(diff / 60)} 分钟前`;
+  if (diff < 86400) return `${Math.floor(diff / 3600)} 小时前`;
+  if (diff < 604800) return `${Math.floor(diff / 86400)} 天前`;
+  return d.toLocaleDateString('zh-CN', {
+    year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit'
+  });
+}
+
+function highlightKeyword(html, keyword) {
+  if (!keyword) return html;
+  const regex = new RegExp(`(${keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+  return html.replace(regex, '<mark>$1</mark>');
+}
+
+function showToast(message, type = 'info') {
+  const container = document.getElementById('toastContainer');
+  const toast = document.createElement('div');
+  toast.className = `toast toast-${type}`;
+  toast.textContent = message;
+  container.appendChild(toast);
+  setTimeout(() => toast.remove(), 3000);
+}
+
+// Close modal on overlay click
+document.getElementById('addModal').addEventListener('click', (e) => {
+  if (e.target.id === 'addModal') closeModal();
+});
+
+// Keyboard shortcuts
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeModal();
+  if (e.key === 'n' && e.ctrlKey) { e.preventDefault(); showAddModal(); }
+});
+</script>
+</body>
+</html>

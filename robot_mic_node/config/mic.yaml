@@ -1,0 +1,6 @@
+/**:
+  ros__parameters:
+    sample_rate: 48000
+    channels: 2
+    frame_ms: 32
+    device_index: 3

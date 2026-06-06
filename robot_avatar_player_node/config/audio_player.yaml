@@ -1,0 +1,11 @@
+/**:
+  ros__parameters:
+    pcm_topic: "tts_data"
+    clear_audio_topic: "clear_audio_buffer"
+    interrupt_topic: "/vlm/interrupt"
+    feedback_topic: "player_feedback"
+    output_sample_rate: 48000
+    output_channels: 2
+    output_device: 4
+    audio_frame_ms: 40
+    warmup_ms: 200

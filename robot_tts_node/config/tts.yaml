@@ -1,0 +1,22 @@
+/**:
+  ros__parameters:
+    server_addr: "192.168.150.2"
+    # server_addr: "118.196.49.251"
+    server_port: 18001
+    model_name: "cosyvoice3"
+    reference_audio: "utils/zy_aigei_com.mp3"
+    reference_text: "主播是真人驱动的数字人，对数字人感兴趣的朋友可以点击右下方的小风车预约咨询。我们数字人是可以根据你的形状来克隆生成一个一模一样的你的数字分身的。"
+    mode: "streaming"
+    grpc_output_sr: 24000
+    grpc_timeout_s: 120.0
+    use_spk2info_cache: false
+    warmup_enabled: true
+    warmup_texts: ["你好", "今天天气不错", "哈哈哈哈", "太好笑了"]
+    target_sr: 16000
+    target_ch: 1
+    enable_benchmark_log: false
+    in_topic: "/tts/text"
+    interrupt_topic: "/vlm/interrupt"
+    out_topic: "tts_data"
+    status_topic: "tts_status"
+    clear_audio_topic: "clear_audio_buffer"

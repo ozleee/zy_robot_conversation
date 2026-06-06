@@ -1,0 +1,11 @@
+/**:
+  ros__parameters:
+    sample_rate: 16000
+    frame_ms: 32
+    aggressiveness: 3
+    pre_speech_ms: 200
+    post_speech_ms: 400
+    threshold: 0.95
+    use_silero: true
+    streaming_mode: true
+    trigger_consecutive_frames: 5

@@ -1,0 +1,31 @@
+/**:
+  ros__parameters:
+    service_url: "http://192.168.150.2:18080/v1/stream_pose_from_text"
+    spk_id: "wuhan_0111"
+    sample_steps: 4
+    cached_audio_duration: 1.32
+    target_sr: 16000
+    speed: 0.9
+    return_to_init_duration_s: 1.0
+    roll_yaw_scale: 3.0
+    enable_head_pose_limit: true
+    head_pose_limit_yaw_deg: 95.0
+    head_pose_limit_pitch_deg: 10.0
+    head_pose_limit_roll_deg: 3.0
+    include_image: true
+    visualize: false
+    default_image_path: "utils/girl.jpg"
+    image_window_name: "Digital Human"
+    image_window_enabled: true
+    image_window_require_display_env: true
+    image_window_maximize: true
+    image_window_scale: 0.92
+    debug_pose_log: true
+    use_sound_yaw_override: true
+    sound_yaw_topic: "/sound_yaw/target_yaw_deg"
+    stream_topic: "/avatar/stream"
+    output_sample_rate: 48000
+    output_channels: 2
+    output_device: 3
+    audio_frame_ms: 40
+    warmup_ms: 200

@@ -1,0 +1,1 @@
+"""Microphone node package."""

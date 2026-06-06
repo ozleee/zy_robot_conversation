@@ -1,0 +1,53 @@
+/**:
+  ros__parameters:
+    neck_state_topic: "/neck/neck_ctrl_state"
+    sound_topic: "/sound_level/sound_level_state"
+    neck_command_topic: "/neck/neck_ctrl_command"
+    target_yaw_topic: "/sound_yaw/target_yaw_deg"
+    publish_initial_pose: true
+    initial_pitch_deg: 0.0
+    initial_yaw_deg: 0.0
+    initial_roll_deg: 0.0
+    initial_x: 0
+    initial_y: 0
+    initial_z: 0
+    camera_index: 2
+    image_width: 1280
+    image_height: 720
+    target_fps: 25.0
+    camera_warmup_s: 0.5
+    display_enabled: true
+    display_window_name: "SoundPriorityFaceTrack"
+    display_require_env: true
+    retina_model_path: "data/retina/Resnet50_Final.pth"
+    facenet_model_path: "data/facenet/facenet_inception_resnetv1.pth"
+    face_encodings_path: "data/face_npy/face_encodings.npy"
+    face_names_path: "data/face_npy/face_names.npy"
+    facenet_backbone: "inception_resnetv1"
+    confidence_threshold: 0.02
+    nms_threshold: 0.4
+    score_threshold: 0.6
+    top_k: 5000
+    face_max: 100
+    facenet_threshold: 0.9
+    allowed_face_names: ["沈灿", "黄董", "张勇", "刘亚飞", "李永涛", "董事长", "何慧云"]
+    force_pitch_override: false
+    fixed_pitch_value: 0.0
+    use_feedback_pitch_before_send: true
+    yaw_min_deg: -95.0
+    yaw_max_deg: 95.0
+    pitch_min_deg: -15.0
+    pitch_max_deg: 15.0
+    blocked_sound_angles_deg: [120, 150, 180, 210, 240]
+    sound_level_step_deg: 30.0
+    command_cooldown_ms: 40
+    aim_angle_threshold_deg: 2.0
+    aim_stable_frames: 10
+    face_confirm_frames: 10
+    lost_face_frames: 10
+    track_match_distance_px: 150.0
+    face_box_border_tolerance_px: 64.0
+    max_tracking_yaw_step_deg: 8.0
+    max_tracking_pitch_step_deg: 4.0
+    pixel_size_m: 0.000002
+    focus_length_m: 0.002

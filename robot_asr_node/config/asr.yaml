@@ -1,0 +1,8 @@
+/**:
+  ros__parameters:
+    sample_rate: 16000
+    language: zh
+    model_size_or_path: checkpoints/SenseVoiceSmall
+    device: cuda:0
+    emit_partial: false
+    partial_interval_ms: 800

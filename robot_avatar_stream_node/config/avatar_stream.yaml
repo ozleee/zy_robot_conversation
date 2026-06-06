@@ -1,0 +1,16 @@
+/**:
+  ros__parameters:
+    pose_ws_url: "ws://192.168.150.2:20001/v1/stream_pose_from_pcm_ws"
+    dualtalk_url: "http://192.168.150.2:20002/v1/dualtalk_window"
+    # pose_ws_url: "ws://127.0.0.1:20001/v1/stream_pose_from_pcm_ws"
+    # dualtalk_url: "http://127.0.0.1:20002/v1/dualtalk_window"
+    sample_rate: 16000
+    window_frames: 50
+    fuse_frames: 10
+    bootstrap_frames: 25
+    include_image: true
+    visualize: false
+    text_topic: "/tts/text"
+    pcm_topic: "tts_data"
+    interrupt_topic: "/vlm/interrupt"
+    stream_topic: "/avatar/stream"

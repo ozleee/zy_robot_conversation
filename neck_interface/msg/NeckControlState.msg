@@ -1,0 +1,9 @@
+# /neck/neck_ctrl_state
+uint8 time
+uint8 action
+int16 neck_pitch
+int16 neck_yaw
+int16 neck_roll
+int16 x
+int16 y
+int16 z

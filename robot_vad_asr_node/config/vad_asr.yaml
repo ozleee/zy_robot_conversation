@@ -1,0 +1,21 @@
+/**:
+  ros__parameters:
+    server_addr: "192.168.150.2"
+    server_port: 18080
+    # server_addr: "127.0.0.1"
+    # server_port: 20003
+    grpc_timeout_s: 0.0
+    grpc_max_message_mb: 16
+    reconnect_delay_s: 2.0
+    audio_queue_max_chunks: 200
+    sample_rate: 16000
+    language: zh
+    emit_partial: false
+    partial_interval_ms: 800
+    frame_ms: 32
+    aggressiveness: 3
+    pre_speech_ms: 200
+    post_speech_ms: 400
+    threshold: 0.95
+    use_silero: true
+    trigger_consecutive_frames: 5

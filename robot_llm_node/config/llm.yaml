@@ -1,0 +1,125 @@
+/**:
+  ros__parameters:
+    conversation_profile: "zh"
+    # base_url: "http://118.196.49.251:8003/v1"
+    base_url: "http://192.168.150.2:8003/v1"
+    api_key: "token_vlm"
+    model: "Qwen3.5-9B"
+    char_budget: 1000
+    seg_min: 2
+    seg_soft: 8
+    seg_max: 25
+    timeout_soft: 0.6
+    timeout_hard: 1.2
+    drop_emoji: true
+    max_tokens: 80
+    in_topic: "/asr/text"
+    out_topic: "/tts/text"
+    image_topic: "/camera/image"
+    image_save_dir: "captured_images"
+    agent_chat_url: "http://127.0.0.1:8000/chat"
+    agent_timeout_s: 10.0
+    agent_session_id: "default"
+    enable_tool_mode: false
+    turn_timeout_ms: 2000
+    # MemOS 记忆服务配置
+    memos_base_url: "https://memos.memtensor.cn/api/openmem/v1"
+    memos_api_key: "mpg-T2wcSjSXZcnN6S9fjU01LY/hfRcVi2ca2+AOEzUy"
+    memos_user_id: "memos_user_ymss"
+    # 记忆模式选择
+    #   local — 仅本地 SQLite（最快，<1ms，云端定期同步到本地）
+    #   both  — 本地优先，未命中时跳过云端（避免超时阻塞）
+    #   cloud — 仅 MemOS 云端（完整语义检索，延时较高）
+    memory_mode: "both"
+    # 记忆同步配置
+    enable_memory_sync: true            # 启用后台记忆同步
+    memory_sync_direction: "cloud_to_local"  # cloud_to_local | bidirectional
+    memory_sync_interval_s: 1800        # 同步间隔（秒），默认 30 分钟
+    memory_dedup_threshold: 0.75        # 去重相似度阈值（Jaccard），0.75 表示关键词重叠 ≥75% 视为重复
+    memory_max_local: 500               # 本地记忆最大条数（事实+偏好各 500）
+    memory_storage_dir: "local_memory"  # 相对路径（相对于 robot_llm_node 包目录）
+    # 记忆功能参数
+    enable_memory: true           # 启用记忆功能
+    memory_timeout_s: 0.5         # 记忆检索超时（秒）
+    memory_min_score: 0.5        # 本地记忆搜索最低分数阈值（越高越严格）
+    memory_score_floor: 0.6      # 记忆结果二次过滤分数底线（越高越严格）
+    memory_min_docs: 2           # 至少 N 条达标记忆才注入 prompt（避免单条无关记忆污染）
+    memory_skip_first_turn: true  # 首轮对话跳过记忆检索
+    memory_skip_keywords:         # 跳过记忆检索的关键词
+      - "你好"
+      - "谢谢"
+      - "再见"
+      - "早"
+      - "晚安"
+      - "早上好"
+      - "晚上好"
+    # 精准触发：个人相关信号词（仅命中时才触发云端检索）
+    memory_personal_signals:
+      - "我"
+      - "我的"
+      - "我们"
+      - "上次"
+      - "昨天"
+      - "记得"
+      - "开心"
+      - "难过"
+      - "累"
+      - "想"
+    # 异步记忆提取配置
+    enable_async_extract: true    # 启用异步记忆提取
+    extract_timeout_s: 2.0        # 提取 API 超时（后台执行，不影响回复延时）
+    # API 召回控制参数
+    api_recall_max_results: 2     # API 最大召回数量
+    api_recall_min_score: 0.85    # API 最低相似度分数阈值
+    # 本地过滤参数
+    filter_max_results: 3         # 本地过滤后最大保留数量
+    filter_min_score: 0.7         # 本地过滤最低分数阈值
+    # 共情强化配置
+    enable_empathy: true          # 启用情绪检测和共情 prompt
+    empathy_style: "gentle"       # gentle | enthusiastic | calm (共情风格)
+    emotion_keywords:             # 可自定义情绪关键词（空列表使用默认值）
+      happy: []
+      sad: []
+      tired: []
+      lonely: []
+      angry: []
+    # 系统行为配置
+    vlm_request_timeout_s: 10.0   # VLM 请求超时（秒）
+    history_max_turns: 10         # 历史对话最大轮数（超过后截断）
+    history_max_context: 8       # 发送给 VLM 的最大历史轮数
+    max_saved_images: 5           # 最大保存图片数量
+    emotion_tags:                 # 情绪标签列表（用于 TTS 识别）
+      - "[laugh]"
+      - "[angry]"
+      - "[sad]"
+      - "[crying]"
+      - "[fear]"
+      - "[surprise]"
+    reject_fixed_reply: "抱歉，我暂时不方便聊这个，换个话题吧"  # 拒识固定回复
+    reject_max_tokens: 20       # 拒识判断 max_tokens（仅输出短 JSON category）
+    intent_max_tokens: 20       # 意图判断 max_tokens（仅输出短 JSON category）
+    thread_pool_workers: 3        # 并行判断线程池大小
+    # 拒识模型配置
+    reject_base_url: "http://192.168.150.2:8016/v1"
+    reject_api_key: "nokey"
+    reject_model: "Qwen3.5-0.8B"
+    # 意图模型配置
+    intent_base_url: "http://192.168.150.2:8016/v1"
+    intent_api_key: "nokey"
+    intent_model: "Qwen3.5-0.8B"
+    # 轮次检测模型配置 (TEN Turn Detection)
+    turn_detection_base_url: "http://192.168.150.2:8009/v1"
+    turn_detection_api_key: "test"
+    turn_detection_model: "turn-detection"
+    # # 拒识模型配置
+    # reject_base_url: "http://118.196.49.251:8008/v1"
+    # reject_api_key: "nokey"
+    # reject_model: "Qwen3.5-0.8B"
+    # # 意图模型配置
+    # intent_base_url: "http://118.196.49.251:8008/v1"
+    # intent_api_key: "nokey"
+    # intent_model: "Qwen3.5-0.8B"
+    # # 轮次检测模型配置 (TEN Turn Detection)
+    # turn_detection_base_url: "http://118.196.49.251:8009/v1"
+    # turn_detection_api_key: "test"
+    # turn_detection_model: "turn-detection"
